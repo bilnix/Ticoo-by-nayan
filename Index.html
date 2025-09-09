@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Nayan's Game Lab - Tic Tac Toe</title>
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      font-family: "Courier New", monospace;
+      background: #000;
+      color: #0f0;
+      text-shadow: 0 0 5px #0f0;
+    }
+    .game {
+      text-align: center;
+    }
+    h1 {
+      font-size: 2.5em;
+      margin-bottom: 10px;
+      color: #0f0;
+      text-shadow: 0 0 20px #0f0;
+    }
+    h2 {
+      font-size: 1.2em;
+      margin-bottom: 20px;
+      color: #0f0;
+    }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 100px);
+      grid-template-rows: repeat(3, 100px);
+      gap: 5px;
+      margin: 20px auto;
+    }
+    .cell {
+      background: #111;
+      border: 2px solid #0f0;
+      font-size: 2em;
+      color: #0f0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 0 10px #0f0 inset;
+    }
+    .cell:hover {
+      background: #0f0;
+      color: #000;
+      text-shadow: none;
+    }
+    .cell.taken {
+      pointer-events: none;
+    }
+    button {
+      margin-top: 10px;
+      padding: 10px 20px;
+      font-size: 1em;
+      background: #000;
+      color: #0f0;
+      border: 2px solid #0f0;
+      cursor: pointer;
+      text-shadow: 0 0 5px #0f0;
+      box-shadow: 0 0 10px #0f0;
+      transition: 0.2s;
+    }
+    button:hover {
+      background: #0f0;
+      color: #000;
+      text-shadow: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="game">
+    <h1>💻 Nayan's Game Lab</h1>
+    <h2 id="status">Player X's Turn</h2>
+    <div class="board" id="board"></div>
+    <button onclick="resetGame()">Restart</button>
+  </div>
+
+  <script>
+    const boardElement = document.getElementById("board");
+    const statusText = document.getElementById("status");
+    let currentPlayer = "X";
+    let board = ["", "", "", "", "", "", "", "", ""];
+    let gameOver = false;
+
+    const winningConditions = [
+      [0,1,2], [3,4,5], [6,7,8],
+      [0,3,6], [1,4,7], [2,5,8],
+      [0,4,8], [2,4,6]
+    ];
+
+    function createBoard() {
+      boardElement.innerHTML = "";
+      board.forEach((cell, index) => {
+        const cellDiv = document.createElement("div");
+        cellDiv.classList.add("cell");
+        cellDiv.dataset.index = index;
+        cellDiv.innerText = cell;
+        cellDiv.addEventListener("click", cellClick);
+        boardElement.appendChild(cellDiv);
+      });
+    }
+
+    function cellClick(e) {
+      const index = e.target.dataset.index;
+      if (board[index] === "" && !gameOver) {
+        board[index] = currentPlayer;
+        e.target.innerText = currentPlayer;
+        e.target.classList.add("taken");
+
+        if (checkWin()) {
+          statusText.innerText = `👑 Player ${currentPlayer} Wins!`;
+          gameOver = true;
+          return;
+        } else if (board.every(cell => cell !== "")) {
+          statusText.innerText = "⚡ It's a Draw!";
+          gameOver = true;
+          return;
+        }
+
+        currentPlayer = currentPlayer === "X" ? "O" : "X";
+        statusText.innerText = `Player ${currentPlayer}'s Turn`;
+      }
+    }
+
+    function checkWin() {
+      return winningConditions.some(condition => {
+        const [a, b, c] = condition;
+        return (
+          board[a] !== "" &&
+          board[a] === board[b] &&
+          board[a] === board[c]
+        );
+      });
+    }
+
+    function resetGame() {
+      currentPlayer = "X";
+      board = ["", "", "", "", "", "", "", "", ""];
+      gameOver = false;
+      statusText.innerText = "Player X's Turn";
+      createBoard();
+    }
+
+    createBoard();
+  </script>
+</body>
+</html>
